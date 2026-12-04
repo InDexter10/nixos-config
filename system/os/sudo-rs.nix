@@ -12,8 +12,6 @@
 
       extraConfig = ''
         Defaults !pwfeedback
-
-        # Varsayilan 15 dakika. 0 = her komutta sorar.
         Defaults timestamp_timeout=5
       '';
     };

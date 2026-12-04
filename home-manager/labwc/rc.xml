@@ -94,6 +94,11 @@
 
     <keybind key="W-space"><action name="ToggleShowDesktop"/></keybind>
 
+    <!-- SES: varsayilan amixer baglarini wpctl ile ezer -->
+    <keybind key="XF86AudioRaiseVolume"><action name="Execute"><command>wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+</command></action></keybind>
+    <keybind key="XF86AudioLowerVolume"><action name="Execute"><command>wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-</command></action></keybind>
+    <keybind key="XF86AudioMute"><action name="Execute"><command>wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle</command></action></keybind>
+
     <!-- PENCERE -->
     <keybind key="A-F4"><action name="Close"/></keybind>
     <keybind key="W-q"><action name="Close"/></keybind>
@@ -198,6 +203,16 @@
 
   <mouse>
     <default/>
+    <context name="Root">
+      <mousebind button="Side" action="Press">
+        <action name="Execute" command="ceviri" />
+      </mousebind>
+    </context>
+    <context name="Frame">
+      <mousebind button="Side" action="Press">
+        <action name="Execute" command="ceviri" />
+      </mousebind>
+    </context>
   </mouse>
 
   <windowRules>
@@ -210,7 +225,7 @@
     </windowRule>
 
     <windowRule identifier="tr-com-havelsan-uyap-system-editor-common-WPAppManager">
-      <action name="SendToDesktop" to="III" follow="yes" />
+      <action name="SendToDesktop" to="II" follow="yes" />
     </windowRule>
 
     <windowRule identifier="foot-main">

@@ -14,8 +14,7 @@
     (modulesPath + "/installer/scan/not-detected.nix")
   ];
 
-  # "sr_mod" cikarildi: DVD surucu var ama kullanilmiyor ve boot.nix onu
-  # cdrom ile birlikte blacklist'liyor; initrd'de tutmak o karari bosa cikarirdi.
+  # "sr_mod" bilerek yok: boot.nix blacklist'i ile tutarli olmali.
   boot.initrd.availableKernelModules = [
     "ahci"
     "xhci_pci"
@@ -26,8 +25,7 @@
     "rtsx_pci_sdmmc"
   ];
   boot.initrd.kernelModules = [ ];
-  # "kvm-intel" cikarildi: sanallastirma kullanilmiyor, modul refcount 0 ile
-  # bosuna yukluydu. boot.nix ayrica blacklist'liyor.
+  # "kvm-intel" bilerek yok: boot.nix blacklist'i ile tutarli olmali.
   boot.kernelModules = [ ];
   boot.extraModulePackages = [ ];
 

@@ -12,9 +12,5 @@
     ./users.nix
   ];
 
-  system.nixos-init.enable = false;
-  system.etc.overlay.enable = false;
-  services.userborn.enable = false;
-
   system.stateVersion = "26.05";
 }

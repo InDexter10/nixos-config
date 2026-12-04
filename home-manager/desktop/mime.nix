@@ -19,17 +19,25 @@
       "image/svg+xml" = [ "org.kde.gwenview.desktop" ];
       "image/tiff" = [ "org.kde.okular.desktop" ];
 
-      "application/pdf" = [ "org.kde.okular.desktop" ];
+      "application/pdf" = [
+        "org.gnome.Papers.desktop"
+        "org.kde.okular.desktop"
+      ];
       "application/epub+zip" = [ "org.kde.okular.desktop" ];
+
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" = [
+        "org.libreoffice.LibreOffice.writer.desktop"
+      ];
 
       "application/udf" = [ "uyap-editor.desktop" ];
 
-      "video/mp4" = [ "org.videolan.VLC.desktop" ];
-      "video/x-matroska" = [ "org.videolan.VLC.desktop" ];
-      "video/webm" = [ "org.videolan.VLC.desktop" ];
-      "video/avi" = [ "org.videolan.VLC.desktop" ];
-      "video/quicktime" = [ "org.videolan.VLC.desktop" ];
-      "audio/mpeg" = [ "org.videolan.VLC.desktop" ];
+      "video/mp4" = [ "io.mpv.Mpv.desktop" ];
+      "video/x-matroska" = [ "io.mpv.Mpv.desktop" ];
+      "video/webm" = [ "io.mpv.Mpv.desktop" ];
+      "video/avi" = [ "io.mpv.Mpv.desktop" ];
+      "video/quicktime" = [ "io.mpv.Mpv.desktop" ];
+      "audio/mpeg" = [ "io.mpv.Mpv.desktop" ];
+      "audio/vnd.wave" = [ "io.mpv.Mpv.desktop" ];
 
       "text/html" = [ "org.mozilla.firefox.desktop" ];
       "x-scheme-handler/http" = [ "org.mozilla.firefox.desktop" ];

@@ -3,7 +3,7 @@
 # (ornegin NetworkManager baglanti dizini, ev dizini okuma izni). Depo public
 # oldugu icin bunlar yayinlanmamali.
 .claude/settings.local.json
-
+CLAUDE.md
 # "nix build" / "home-manager build" komutlarinin biraktigi cikti bagi.
 # Yalnizca bir symlink degil: Nix onu GC koku olarak kaydeder ve isaret ettigi
 # kapanisi (GB'larca) cop toplamadan muaf tutar. Depoya ait bir sey degil.

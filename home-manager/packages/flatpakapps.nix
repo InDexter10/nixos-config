@@ -3,6 +3,14 @@
 {
   systemd.user.services.flatpak-managed-install.Install.WantedBy = lib.mkForce [ ];
 
+  # force: flatpak'in ilk calistirmada olusturdugu varsayilan dosyanin uzerine yazar.
+  home.file.".var/app/io.mpv.Mpv/config/mpv/mpv.conf" = {
+    text = ''
+      hwdec=auto-safe
+    '';
+    force = true;
+  };
+
   services.flatpak = {
     enable = true;
 
@@ -21,11 +29,12 @@
     uninstallUnmanaged = true;
 
     packages = [
-      "org.videolan.VLC"
+      "io.mpv.Mpv"
       "org.mozilla.firefox"
       "org.kde.okular"
       "org.kde.gwenview"
       "com.github.jeromerobert.pdfarranger"
+      "org.libreoffice.LibreOffice"
     ];
 
     overrides = {
@@ -125,13 +134,9 @@
         };
       };
 
-      "org.videolan.VLC".Context = {
+      "io.mpv.Mpv".Context = {
         devices = [ "dri" ];
-        sockets = [
-          "pulseaudio"
-          "!wayland"
-          "fallback-x11"
-        ];
+        sockets = [ "pulseaudio" ];
       };
 
       "org.mozilla.firefox".Context = {
@@ -139,6 +144,12 @@
         devices = [ "dri" ];
         sockets = [ "pulseaudio" ];
         filesystems = [ "xdg-download:rw" ];
+      };
+
+      # Dosya secicisi portal kullanmaz, yalnizca sandbox'a acik dizinleri gosterir.
+      "org.libreoffice.LibreOffice" = {
+        Context.filesystems = [ "xdg-documents:rw" ];
+        Environment.GTK_THEME = "Adwaita";
       };
     };
   };

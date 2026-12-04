@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 let
   # --settings ile verilen dosya flagSettings katmanina duser: uygulama bu
@@ -10,6 +10,19 @@ let
         defaultMode = "default";
         additionalDirectories = [ ];
 
+        # Yalnizca okuyan komutlar. excludedCommands'taki nix/home-manager/ps
+        # bilerek yok: allow onlari sandbox disinda sorgusuz calistirir
+        # (nix eval --impure her dosyayi okur, ps e ortam degiskenlerini gosterir).
+        allow = [
+          "Bash(journalctl:*)"
+          "Bash(lsblk:*)"
+          "Bash(ip addr:*)"
+          "Bash(nixos-version:*)"
+          "Bash(systemctl status:*)"
+          "Bash(systemctl list-units:*)"
+          "Bash(ss:*)"
+        ];
+
         deny = [
           "Read(~/.ssh/**)"
           "Edit(~/.ssh/**)"
@@ -19,18 +32,48 @@ let
           "Edit(~/.claude/.credentials.json)"
           "Read(~/.local/share/keyrings/**)"
           "Read(~/.var/app/org.mozilla.firefox/**)"
+          "Read(~/.config/chromium/**)"
+          "Read(~/.config/chromium-headless/**)"
           "Read(~/.netrc)"
           "Read(~/.git-credentials)"
           "Read(~/.aws/**)"
           "Read(~/.kube/**)"
           "mcp__claude_ai_Google_Drive"
           "mcp__claude_ai_Claude_Docs"
+          # Istemci tarafinda calisir: istek kullanicinin IP'si ve DNS'inden cikar.
+          "WebFetch"
         ];
 
         # ask, allow'u ezer: alt katmanlardaki "bir daha sorma" bunlari acamaz.
         ask = [
-          "WebFetch"
           "WebSearch"
+        ];
+      };
+
+      # Bash'i bwrap icinde calistirir; Read/Edit deny kurallari sandbox'in
+      # denyRead/denyWrite listesine de eklenir.
+      sandbox = {
+        enabled = true;
+        failIfUnavailable = true;
+        allowUnsandboxedCommands = false;
+        autoAllowBashIfSandboxed = false;
+        network.allowedDomains = [ ];
+        # nix-daemon soketi gerekir; Linux'ta soket yol bazli acilamaz ve
+        # allowAllUnixSockets daemon uzerinden ag izolasyonunu deler.
+        # Dislananlar yine izin dialogundan gecer. nix run/shell/develop
+        # sandbox disinda keyfi kod calistirir; yalnizca degerlendirme/derleme.
+        excludedCommands = [
+          "nix eval:*"
+          "nix flake check:*"
+          "nix build:*"
+          "home-manager:*"
+          # Canli durum denetimi: sandbox D-Bus'i keser, PID/ag namespace'i
+          # yalnizca kendini gosterir. Yalnizca okuyan alt komutlar; fiil ilk
+          # arguman oldugundan "systemctl --failed:*" gibi on-ekler eklenmez.
+          "systemctl status:*"
+          "systemctl list-units:*"
+          "ss:*"
+          "ps:*"
         ];
       };
 
@@ -57,6 +100,7 @@ let
     postBuild = ''
       wrapProgram $out/bin/claude \
         --add-flags "--settings ${policy}" \
+        --prefix PATH : ${lib.makeBinPath [ pkgs.bubblewrap pkgs.socat ]} \
         --set FORCE_AUTOUPDATE_PLUGINS 0 \
         --set DISABLE_TELEMETRY 1 \
         --set DISABLE_ERROR_REPORTING 1 \

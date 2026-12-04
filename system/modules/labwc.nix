@@ -1,10 +1,7 @@
-{ pkgs, ... }:
+{ ... }:
 
 {
-  programs.labwc = {
-    enable = true;
-    package = pkgs.unstable.labwc;
-  };
+  programs.labwc.enable = true;
 
   programs.fish.loginShellInit = ''
     if test -z "$WAYLAND_DISPLAY"; and test (tty) = /dev/tty1

@@ -13,7 +13,7 @@
     ];
 
     settings = {
-      theme = "hex_steel";
+      theme = "hex_steel_custom";
 
       editor = {
         line-number = "absolute";
@@ -92,6 +92,26 @@
       };
     };
 
+    themes.hex_steel_custom = {
+      inherits = "hex_steel";
+      palette = {
+        comment = "#396884";
+        text = "#76797a";
+        member = "#6d6666";
+        t2 = "#141513";
+      };
+      "variable.other.member" = {
+        fg = "member";
+      };
+      "ui.background" = {
+        fg = "text";
+        bg = "t2";
+      };
+      "ui.text" = {
+        fg = "text";
+      };
+    };
+
     languages.language = [
       {
         name = "nix";
@@ -144,6 +164,8 @@
         };
       }
       {
+        # aalfkjla  a SADF ADF ADSFAS FAS FASFD
+        #
         name = "bash";
         file-types = [
           "sh"

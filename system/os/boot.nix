@@ -3,16 +3,16 @@
 {
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
-    initrd.systemd.enable = true;
 
     tmp.useTmpfs = true;
 
     # Syscall protectKernelImage ile kapali; bu yalnizca kexec-tools'u kaldirir.
     kexec.enable = false;
 
-    # ntfs3 yerine FUSE tabanli ntfs-3g. Bozuk/kotu niyetli bir imaj
-    # cekirdek yerine yetkisiz bir kullanici surecinde ayristirilir.
-    supportedFilesystems.ntfs = true;
+    # Cekirdek ntfs/ntfs3 surucusu yerine FUSE tabanli ntfs-3g: imaj yetkisiz
+    # bir kullanici surecinde ayristirilir. "ntfs = true" 7.1+ cekirdekte
+    # cekirdek surucusunu secer; lockKernelModules altinda bu da yuklenemez.
+    supportedFilesystems.ntfs-3g = true;
 
     consoleLogLevel = 3;
 
@@ -82,15 +82,14 @@
 
       "ipv6.disable=1"
 
-      # 32-bit syscall ABI'sini kapatir. Kullanan yok: Steam/Wine yok,
-      # flatpak global override'inda "!multiarch".
+      # 32-bit syscall ABI'sini kapatir; flatpak global override'indaki
+      # "!multiarch" ile tutarli olmali.
       "ia32_emulation=0"
     ];
 
     kernel.sysctl = {
       "kernel.kptr_restrict" = 2;
       "kernel.dmesg_restrict" = 1;
-      "kernel.printk" = "3 3 3 3";
       "kernel.sysrq" = 0;
 
       "kernel.yama.ptrace_scope" = 2;
@@ -129,7 +128,6 @@
       # acik "modprobe msr" cagrisini engellemez.
       install msr ${pkgs.coreutils}/bin/false
 
-      options iwlwifi power_save=0 uapsd_disable=1
       options iwlmvm power_scheme=1
     '';
   };

@@ -17,6 +17,9 @@
       enable = true;
       allowPing = false;
 
+      # 26.11 varsayilani "loose"; rp_filter=1 sysctl'i ile tutarli olmali.
+      checkReversePath = "strict";
+
       filterForward = true;
 
       logRefusedConnections = true;
@@ -33,7 +36,6 @@
 
       wifi.powersave = false;
 
-      # Wi-Fi Direct kullanilmiyor.
       unmanaged = [ "type:wifi-p2p" ];
 
       wifi.macAddress = "stable";
@@ -50,7 +52,7 @@
     settings.Resolve = {
       DNSOverTLS = true;
 
-      DNSSEC = true;
+      DNSSEC = false;
 
       Domains = [ "~." ];
 
@@ -70,16 +72,13 @@
       "ptbtime1.ptb.de"
     ];
 
-    # Yalnizca IPv4: ipv6.disable=1 altinda chronyd ::1 komut soketini
-    # acmaya calisip hata basiyordu. bindcmdaddress bunu engellemez.
+    # ipv6.disable=1 altinda IPv6 soketi acilamaz.
     extraFlags = [ "-4" ];
   };
 
   boot.kernel.sysctl = {
     "net.ipv4.tcp_syncookies" = 1;
     "net.ipv4.tcp_rfc1337" = 1;
-
-    "net.ipv4.tcp_timestamps" = 0;
 
     "net.ipv4.icmp_echo_ignore_broadcasts" = 1;
     "net.ipv4.icmp_ignore_bogus_error_responses" = 1;

@@ -8,7 +8,6 @@
     ./fonts.nix
     ./labwc.nix
     ./pipewire.nix
-    ./power-management.nix
     ./storage.nix
     ./zram.nix
   ];

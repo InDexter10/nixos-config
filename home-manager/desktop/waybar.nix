@@ -1,18 +1,16 @@
 { pkgs, ... }:
 
 let
-  # Waybar'in kendi temasi.
+  # Renkler: terminal/foot.nix colors-dark.
   p = {
-    base = "#3c3836";
-    elevated = "#504945";
-    hover = "#5a524c";
-    border = "#665c54";
-    fg = "#e6d2b0";
-    fgDim = "#c7b899";
-    accent = "#9ac5ba";
-    accentFg = "#282828";
-    urgent = "#ed7d78";
-    warn = "#d8a657";
+    bg = "#141513";
+    surface = "#1c1e1d";
+    hover = "#2a2d2f";
+    border = "#31353c";
+    fg = "#76797a";
+    accent = "#4a9aa6";
+    warn = "#f69c3c";
+    urgent = "#ff4000";
 
     fontUI = "Inter";
     fontIcon = "Symbols Nerd Font";
@@ -87,7 +85,7 @@ in
       };
 
       tray = {
-        icon-size = 18;
+        icon-size = 16;
         spacing = 8;
         show-passive-items = false;
         tooltip = false;
@@ -104,7 +102,7 @@ in
 
       cpu = {
         interval = 3;
-        format = "CPU {usage}%";
+        format = "󰻠  {usage}%";
         states = {
           warning = 70;
           critical = 90;
@@ -115,7 +113,7 @@ in
 
       memory = {
         interval = 5;
-        format = "RAM {used:0.1f}G";
+        format = "󰍛  {used:0.1f}G";
         tooltip = false;
         states = {
           warning = 75;
@@ -125,7 +123,7 @@ in
       };
 
       wireplumber = {
-        format = "{icon} {volume}%";
+        format = "{icon}  {volume}%";
         format-muted = "󰝟";
         format-icons = [
           "󰕿"
@@ -141,8 +139,7 @@ in
 
       backlight = {
         device = "intel_backlight";
-        interval = 2;
-        format = "{icon} {percent}%";
+        format = "{icon}  {percent}%";
         format-icons = [
           "󰃞"
           "󰃟"
@@ -155,7 +152,6 @@ in
 
       network = {
         interval = 5;
-        family = "ipv4";
         format-wifi = "{icon}";
         format-ethernet = "󰈀";
         format-linked = "󰈀";
@@ -175,7 +171,17 @@ in
       clock = {
         interval = 30;
         format = "{:%d.%m.%Y  %H:%M}";
-        tooltip = false;
+        # <tt>: takvim sutunlari yalnizca es-genislikli fontla hizalanir.
+        tooltip-format = "<tt>{calendar}</tt>";
+        calendar = {
+          mode = "month";
+          format = {
+            months = "<span color='${p.fg}'><b>{}</b></span>";
+            weekdays = "<span color='${p.fg}'>{}</span>";
+            days = "<span color='${p.fg}'>{}</span>";
+            today = "<span color='${p.accent}'><b><u>{}</u></b></span>";
+          };
+        };
       };
     };
 
@@ -184,6 +190,9 @@ in
         /* Ikinci sira YALNIZCA ikon kod noktalari icindir. */
         font-family: "${p.fontUI}", "${p.fontIcon}";
         font-size: ${toString p.fontUISize}pt;
+        font-weight: 500;
+        /* Sabit genislikli rakamlar: degerler degisince metin kaymaz. */
+        font-feature-settings: "tnum";
         border: none;
         border-radius: 0;
         box-shadow: none;
@@ -192,61 +201,65 @@ in
       }
 
       window#waybar {
-        background-color: ${p.elevated};
+        background-color: ${p.bg};
         color: ${p.fg};
         border-top: 1px solid ${p.border};
       }
 
+      tooltip {
+        background-color: ${p.surface};
+        border: 1px solid ${p.border};
+        border-radius: 6px;
+      }
+      tooltip label {
+        color: ${p.fg};
+        padding: 4px 6px;
+      }
+
       #workspaces {
-        margin-left: 4px;
+        margin-left: 6px;
       }
       #workspaces button {
-        padding: 0 12px;
+        padding: 0 8px;
         margin: 5px 2px;
-        color: ${p.fgDim};
+        color: ${p.fg};
         background-color: transparent;
-        border-radius: 3px;
-        transition: background-color 120ms linear, color 120ms linear;
+        border-radius: 4px;
       }
       #workspaces button:hover {
         background-color: ${p.hover};
-        color: ${p.fg};
       }
       #workspaces button.active {
-        background-color: ${p.accent};
-        color: ${p.accentFg};
+        background-color: ${p.hover};
+        box-shadow: inset 0 -2px ${p.accent};
       }
-      /* Dolgu uzerindeki metin accent dolgusuyla ayni kurala tabi: koyu. */
       #workspaces button.urgent {
-        background-color: ${p.urgent};
-        color: ${p.accentFg};
+        color: ${p.urgent};
       }
 
       #taskbar {
-        margin-left: 8px;
+        margin-left: 6px;
       }
       #taskbar button {
-        min-width: 24px;
         padding: 0 8px;
         margin: 5px 2px;
-        color: ${p.fgDim};
-        background-color: ${p.base};
-        border-radius: 3px;
-        transition: background-color 120ms linear, color 120ms linear;
+        color: ${p.fg};
+        background-color: transparent;
+        border-radius: 4px;
+        transition: background-color 150ms ease;
       }
       #taskbar button:hover {
         background-color: ${p.hover};
-        color: ${p.fg};
       }
-      /* Odaktaki pencere: alt kenarda vurgu cizgisi. */
       #taskbar button.active {
         background-color: ${p.hover};
-        color: ${p.fg};
         box-shadow: inset 0 -2px ${p.accent};
       }
       #taskbar button.minimized {
-        background-color: transparent;
-        color: ${p.fgDim};
+        opacity: 0.5;
+      }
+      #taskbar button.urgent {
+        box-shadow: inset 0 -2px ${p.urgent};
       }
 
       #privacy,
@@ -262,16 +275,18 @@ in
         margin: 5px 1px;
         color: ${p.fg};
         background-color: transparent;
-        border-radius: 3px;
+        border-radius: 4px;
+        transition: background-color 150ms ease;
       }
 
-      /* Panelin oynamasini engelleyen kisim: icerik kisalinca kutu daralmaz. */
+      /* Sabit genislik: min-width en genis icerige ("100%", "15.9G") gore secilir;
+         icerik siniri asmadikca kutu boyutu degismez. */
       #cpu        { min-width: 64px; }
       #memory     { min-width: 72px; }
-      #wireplumber{ min-width: 60px; }
-      #backlight  { min-width: 60px; }
-      #network    { min-width: 22px; }
-      #clock      { min-width: 118px; }
+      #wireplumber{ min-width: 64px; }
+      #backlight  { min-width: 64px; }
+      #network    { min-width: 20px; }
+      #clock      { min-width: 120px; margin-right: 6px; }
 
       #idle_inhibitor:hover,
       #cpu:hover,
@@ -292,10 +307,6 @@ in
         color: ${p.urgent};
       }
 
-      #wireplumber.muted {
-        color: ${p.fgDim};
-      }
-
       #network.disconnected,
       #network.disabled {
         color: ${p.urgent};
@@ -313,7 +324,7 @@ in
       /* GTK3'te ":empty" desteklenmez; waybar bos tepsiyi zaten gizler. */
       #tray > .needs-attention {
         background-color: ${p.urgent};
-        border-radius: 3px;
+        border-radius: 4px;
       }
     '';
   };

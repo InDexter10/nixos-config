@@ -20,6 +20,367 @@
     enableFishIntegration = true;
     shellWrapperName = "y";
 
+    # helix hex_steel_custom paleti. Hex verilir: terminal ANSI paleti Claude
+    # Code dark-ansi rollerine ayarli, renk adlari yazi'de yanlis tonlara duser.
+    # rules, dirs ve conds preset listelerinin yerine gecer.
+    theme = {
+      mgr = {
+        cwd = {
+          fg = "#71a0d6";
+        };
+        find_keyword = {
+          fg = "#f23672";
+          bold = true;
+          underline = true;
+        };
+        find_position = {
+          fg = "#f78c5e";
+          bg = "reset";
+          bold = true;
+          italic = true;
+        };
+        marker_copied = {
+          fg = "#c9d400";
+          bg = "#c9d400";
+        };
+        marker_cut = {
+          fg = "#ff4000";
+          bg = "#ff4000";
+        };
+        marker_marked = {
+          fg = "#42baff";
+          bg = "#42baff";
+        };
+        marker_selected = {
+          fg = "#f69c3c";
+          bg = "#f69c3c";
+        };
+        count_copied = {
+          fg = "#0e0e0d";
+          bg = "#c9d400";
+        };
+        count_cut = {
+          fg = "#0e0e0d";
+          bg = "#ff4000";
+        };
+        count_selected = {
+          fg = "#0e0e0d";
+          bg = "#f69c3c";
+        };
+        border_style = {
+          fg = "#5b5555";
+        };
+      };
+
+      tabs = {
+        active = {
+          fg = "#d85c60";
+          bg = "#141513";
+          bold = true;
+        };
+        inactive = {
+          fg = "#5b5555";
+          bg = "#0e0e0d";
+        };
+      };
+
+      mode = {
+        normal_main = {
+          fg = "#0e0e0d";
+          bg = "#d4d987";
+          bold = true;
+        };
+        normal_alt = {
+          fg = "#d4d987";
+          bg = "#0e0e0d";
+        };
+        select_main = {
+          fg = "#0e0e0d";
+          bg = "#f69c3c";
+          bold = true;
+        };
+        select_alt = {
+          fg = "#f69c3c";
+          bg = "#0e0e0d";
+        };
+        unset_main = {
+          fg = "#0e0e0d";
+          bg = "#f23672";
+          bold = true;
+        };
+        unset_alt = {
+          fg = "#f23672";
+          bg = "#0e0e0d";
+        };
+      };
+
+      indicator = {
+        parent = {
+          bg = "#31353c";
+        };
+        current = {
+          fg = "#080a0b";
+          bg = "#4a9aa6";
+        };
+      };
+
+      status = {
+        overall = {
+          fg = "#76797a";
+          bg = "#0e0e0d";
+        };
+        perm_sep = {
+          fg = "#5b5555";
+        };
+        perm_type = {
+          fg = "#71a0d6";
+        };
+        perm_read = {
+          fg = "#d4d987";
+        };
+        perm_write = {
+          fg = "#d85c60";
+        };
+        perm_exec = {
+          fg = "#f78c5e";
+        };
+        progress_normal = {
+          fg = "#9bc1bb";
+          bg = "#0e0e0d";
+        };
+        progress_error = {
+          fg = "#ff4000";
+          bg = "#0e0e0d";
+        };
+      };
+
+      which = {
+        mask = {
+          bg = "#0e0e0d";
+        };
+        cand = {
+          fg = "#f78c5e";
+        };
+        rest = {
+          fg = "#5b5555";
+        };
+        desc = {
+          fg = "#76797a";
+        };
+        separator_style = {
+          fg = "#5b5555";
+        };
+      };
+
+      confirm = {
+        border = {
+          fg = "#6e8789";
+        };
+        title = {
+          fg = "#9bc1bb";
+        };
+      };
+
+      spot = {
+        border = {
+          fg = "#6e8789";
+        };
+        title = {
+          fg = "#9bc1bb";
+        };
+        tbl_col = {
+          fg = "#9bc1bb";
+        };
+        tbl_cell = {
+          fg = "#d4d987";
+          reversed = true;
+        };
+      };
+
+      notify = {
+        title_info = {
+          fg = "#dad7d5";
+        };
+        title_warn = {
+          fg = "#ffbf00";
+        };
+        title_error = {
+          fg = "#ff4000";
+        };
+      };
+
+      pick = {
+        border = {
+          fg = "#6e8789";
+        };
+        active = {
+          fg = "#d4d987";
+          bold = true;
+        };
+      };
+
+      input = {
+        border = {
+          fg = "#6e8789";
+        };
+        selected = {
+          fg = "#080a0b";
+          bg = "#4a9aa6";
+        };
+      };
+
+      cmp = {
+        border = {
+          fg = "#6e8789";
+        };
+        active = {
+          fg = "#d4d987";
+          bold = true;
+        };
+      };
+
+      tasks = {
+        border = {
+          fg = "#6e8789";
+        };
+        hovered = {
+          fg = "#d4d987";
+          bold = true;
+        };
+      };
+
+      help = {
+        on = {
+          fg = "#f78c5e";
+        };
+        run = {
+          fg = "#9bc1bb";
+        };
+        hovered = {
+          fg = "#d4d987";
+          bold = true;
+        };
+        footer = {
+          fg = "#76797a";
+          bg = "#0e0e0d";
+        };
+      };
+
+      filetype.rules = [
+        {
+          mime = "image/*";
+          fg = "#d4d987";
+        }
+        {
+          mime = "{audio,video}/*";
+          fg = "#f69c3c";
+        }
+        {
+          mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}";
+          fg = "#d85c60";
+        }
+        {
+          mime = "application/{pdf,doc,rtf}";
+          fg = "#b5c5c5";
+        }
+        {
+          mime = "vfs/{absent,stale}";
+          fg = "#5b5555";
+        }
+        {
+          url = "*";
+          is = "orphan";
+          bg = "#591600";
+        }
+        {
+          url = "*";
+          is = "exec";
+          fg = "#f78c5e";
+        }
+        {
+          url = "*";
+          is = "dummy";
+          bg = "#591600";
+        }
+        {
+          url = "*/";
+          is = "dummy";
+          bg = "#591600";
+        }
+        {
+          url = "*/";
+          fg = "#71a0d6";
+          bold = true;
+        }
+      ];
+
+      icon = {
+        dirs = [ ];
+        conds = [
+          {
+            "if" = "orphan";
+            text = "";
+            fg = "#ff4000";
+          }
+          {
+            "if" = "link";
+            text = "";
+            fg = "#727b7c";
+          }
+          {
+            "if" = "block";
+            text = "";
+            fg = "#d4d987";
+          }
+          {
+            "if" = "char";
+            text = "";
+            fg = "#d4d987";
+          }
+          {
+            "if" = "fifo";
+            text = "";
+            fg = "#d4d987";
+          }
+          {
+            "if" = "sock";
+            text = "";
+            fg = "#d4d987";
+          }
+          {
+            "if" = "sticky";
+            text = "";
+            fg = "#d4d987";
+          }
+          {
+            "if" = "dummy";
+            text = "";
+            fg = "#ff4000";
+          }
+          {
+            "if" = "dir & hovered";
+            text = "";
+            fg = "#71a0d6";
+          }
+          {
+            "if" = "dir";
+            text = "";
+            fg = "#71a0d6";
+          }
+          {
+            "if" = "exec";
+            text = "";
+            fg = "#f78c5e";
+          }
+          {
+            "if" = "!dir";
+            text = "";
+            fg = "#76797a";
+          }
+        ];
+      };
+    };
+
     settings = {
       mgr = {
         ratio = [
@@ -54,10 +415,24 @@
             desc = "Firefox";
           }
         ];
+        draw = [
+          {
+            run = "flatpak run --file-forwarding org.libreoffice.LibreOffice --draw @@ %s @@";
+            orphan = true;
+            desc = "LibreOffice Draw";
+          }
+        ];
       };
 
       # MIME turleri x- oneki atilmis halde eslesir (inode/x-empty -> inode/empty).
       open.rules = [
+        {
+          mime = "text/html";
+          use = [
+            "system"
+            "edit"
+          ];
+        }
         {
           mime = "text/*";
           use = "edit";
@@ -74,6 +449,7 @@
           mime = "application/pdf";
           use = [
             "system"
+            "draw"
             "firefox"
           ];
         }
