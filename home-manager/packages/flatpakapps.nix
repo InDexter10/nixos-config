@@ -34,7 +34,6 @@
       "org.kde.okular"
       "org.kde.gwenview"
       "com.github.jeromerobert.pdfarranger"
-      "org.libreoffice.LibreOffice"
     ];
 
     overrides = {

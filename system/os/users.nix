@@ -3,7 +3,7 @@
 {
   users.mutableUsers = true;
 
-  users.users.dex = {
+  users.users.dex00 = {
     isNormalUser = true;
     description = "main user";
 
@@ -15,13 +15,11 @@
     shell = pkgs.fish;
   };
 
-  users.users.dex2 = {
+  users.users.dex04 = {
     isNormalUser = true;
-    description = "main user";
+    description = "forClaude";
 
     extraGroups = [
-      "networkmanager"
-      "wheel"
     ];
 
     shell = pkgs.fish;

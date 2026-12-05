@@ -15,7 +15,7 @@
       allowed-users = [
         "root"
         "dex"
-        "dex2"
+        "rai"
       ];
 
       warn-dirty = false;

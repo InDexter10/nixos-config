@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, ... }:
 
 let
   # --settings ile verilen dosya flagSettings katmanina duser: uygulama bu
@@ -8,77 +8,96 @@ let
       permissions = {
         # Calisma alani yalnizca cwd. Disari cikan her erisim izin dialogu acar.
         defaultMode = "default";
+        disableBypassPermissionsMode = "disable";
         additionalDirectories = [ ];
 
-        # Yalnizca okuyan komutlar. excludedCommands'taki nix/home-manager/ps
-        # bilerek yok: allow onlari sandbox disinda sorgusuz calistirir
-        # (nix eval --impure her dosyayi okur, ps e ortam degiskenlerini gosterir).
-        allow = [
-          "Bash(journalctl:*)"
-          "Bash(lsblk:*)"
-          "Bash(ip addr:*)"
-          "Bash(nixos-version:*)"
-          "Bash(systemctl status:*)"
-          "Bash(systemctl list-units:*)"
-          "Bash(ss:*)"
-        ];
+        # Sandbox kapali oldugu icin hicbir Bash komutu otomatik onaylanmaz.
+        allow = [ ];
 
         deny = [
+          # Hassas dosya ve kimlik bilgileri (Write kurali eslesmez; Read/Edit kullanilir)
           "Read(~/.ssh/**)"
           "Edit(~/.ssh/**)"
           "Read(~/.gnupg/**)"
           "Edit(~/.gnupg/**)"
           "Read(~/.claude/.credentials.json)"
           "Edit(~/.claude/.credentials.json)"
+          "Read(~/.claude.json)"
+          "Edit(~/.claude.json)"
+          "Edit(~/.claude/settings.json)"
+          "Edit(~/.claude/settings.local.json)"
           "Read(~/.local/share/keyrings/**)"
+          "Edit(~/.local/share/keyrings/**)"
           "Read(~/.var/app/org.mozilla.firefox/**)"
           "Read(~/.config/chromium/**)"
           "Read(~/.config/chromium-headless/**)"
           "Read(~/.netrc)"
+          "Edit(~/.netrc)"
           "Read(~/.git-credentials)"
+          "Edit(~/.git-credentials)"
           "Read(~/.aws/**)"
+          "Edit(~/.aws/**)"
           "Read(~/.kube/**)"
+          "Edit(~/.kube/**)"
+          "Read(./.env)"
+          "Edit(./.env)"
+          "Read(**/.env)"
+          "Edit(**/.env)"
+          "Read(**/.env.*)"
+          "Edit(**/.env.*)"
+          "Read(**/*.pem)"
+          "Read(**/*.key)"
+
+          # Tum MCP araclari kapali (Google Drive ve Claude Docs dahil)
+          "mcp__*"
           "mcp__claude_ai_Google_Drive"
           "mcp__claude_ai_Claude_Docs"
-          # Istemci tarafinda calisir: istek kullanicinin IP'si ve DNS'inden cikar.
+
+          # WebFetch ve Bash uzerinden dogrudan ag/dosya cekme araclari
           "WebFetch"
+          "Bash(curl:*)"
+          "Bash(wget:*)"
+          "Bash(nc:*)"
+          "Bash(ncat:*)"
+          "Bash(socat:*)"
+          "Bash(ssh:*)"
+          "Bash(scp:*)"
+          "Bash(sftp:*)"
+          "Bash(rsync:*)"
+
+          # Yetki yukseltme ve kritik komutlar (rai'de wheel yok; ek savunma katmani)
+          "Bash(sudo:*)"
+          "Bash(su:*)"
+          "Bash(run0:*)"
+          "Bash(doas:*)"
+          "Bash(pkexec:*)"
+          "Bash(chmod 777:*)"
+          "Bash(git push --force:*)"
         ];
 
         # ask, allow'u ezer: alt katmanlardaki "bir daha sorma" bunlari acamaz.
         ask = [
           "WebSearch"
+          "Bash(rm -rf:*)"
+          "Bash(git push:*)"
+          "Bash(git reset --hard:*)"
+          "Bash(env:*)"
+          "Bash(printenv:*)"
         ];
       };
 
-      # Bash'i bwrap icinde calistirir; Read/Edit deny kurallari sandbox'in
-      # denyRead/denyWrite listesine de eklenir.
+      # Izolasyon ayri kullanici (rai) uzerinden saglandigi icin dahili sandbox kapali.
       sandbox = {
-        enabled = true;
-        failIfUnavailable = true;
-        allowUnsandboxedCommands = false;
-        autoAllowBashIfSandboxed = false;
-        network.allowedDomains = [ ];
-        # nix-daemon soketi gerekir; Linux'ta soket yol bazli acilamaz ve
-        # allowAllUnixSockets daemon uzerinden ag izolasyonunu deler.
-        # Dislananlar yine izin dialogundan gecer. nix run/shell/develop
-        # sandbox disinda keyfi kod calistirir; yalnizca degerlendirme/derleme.
-        excludedCommands = [
-          "nix eval:*"
-          "nix flake check:*"
-          "nix build:*"
-          "home-manager:*"
-          # Canli durum denetimi: sandbox D-Bus'i keser, PID/ag namespace'i
-          # yalnizca kendini gosterir. Yalnizca okuyan alt komutlar; fiil ilk
-          # arguman oldugundan "systemctl --failed:*" gibi on-ekler eklenmez.
-          "systemctl status:*"
-          "systemctl list-units:*"
-          "ss:*"
-          "ps:*"
-        ];
+        enabled = false;
       };
+
+      # Proje hook'larini, otomatik MCP onayini ve WebFetch on-kontrolunu kapat.
+      disableAllHooks = true;
+      enableAllProjectMcpServers = false;
+      skipWebFetchPreflight = true;
 
       # Transkriptler dosya iceriklerinin duz metin kopyasidir.
-      cleanupPeriodDays = 7;
+      cleanupPeriodDays = 3;
     }
   );
 
@@ -89,24 +108,25 @@ let
     paths = [ pkgs.unstable.claude-code ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
 
-    # FORCE_AUTOUPDATE_PLUGINS upstream wrapper'da --set-default ile 1;
-    # burada --set kullanildigi icin bu deger kazanir.
-    #
-    # CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC tek basina telemetriyi,
-    # GrowthBook feature-flag cagrilarini ve diger zorunlu olmayan aglari
-    # keser; DISABLE_TELEMETRY/DISABLE_ERROR_REPORTING ikinci savunma katmani.
-    # --set-default: varsayilan kapali, tek seferlik teshis icin disardan
-    # CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=0 ile ezilebilir.
+    # --set ile kilitlenir; kabuk veya proje ayarlari bu degerleri gevsetemez.
     postBuild = ''
       wrapProgram $out/bin/claude \
         --add-flags "--settings ${policy}" \
-        --prefix PATH : ${lib.makeBinPath [ pkgs.bubblewrap pkgs.socat ]} \
         --set FORCE_AUTOUPDATE_PLUGINS 0 \
+        --set DISABLE_AUTOUPDATER 1 \
         --set DISABLE_TELEMETRY 1 \
+        --set DO_NOT_TRACK 1 \
         --set DISABLE_ERROR_REPORTING 1 \
-        --set-default CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 1 \
+        --set CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 1 \
+        --set CLAUDE_CODE_ENABLE_TELEMETRY 0 \
+        --set OTEL_LOGS_EXPORTER none \
+        --set OTEL_METRICS_EXPORTER none \
+        --set OTEL_TRACES_EXPORTER none \
         --set DISABLE_BUG_COMMAND 1 \
-        --set CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL 1
+        --set DISABLE_FEEDBACK_COMMAND 1 \
+        --set CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY 1 \
+        --set CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL 1 \
+        --set CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR 1
     '';
   };
 in
